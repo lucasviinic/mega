@@ -1,6 +1,8 @@
+from typing import List
 import requests
 
-def get_random_number(quantity):
+
+def get_random_number(quantity) -> List[list]:
     response = requests.post('https://api.random.org/json-rpc/2/invoke', 
         json={
             "jsonrpc": "2.0",
@@ -25,7 +27,7 @@ def play(numero_de_jogos):
     jogos = get_random_number(numero_de_jogos)
     print('Aqui estão os seus jogos:')
     for jogo in jogos:
-        print(f'Jogo Nº {jogos.index(jogo) + 1}: {jogo}')
+        print(f'Jogo Nº {jogos.index(jogo) + 1}: {sorted(jogo)}')
 
     print('Boa sorte!! :)')
 

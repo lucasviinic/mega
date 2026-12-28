@@ -8,9 +8,10 @@ interface ScrambleTextProps {
   as?: 'p' | 'h1';
   /** Gives each letter a fixed slot. For fonts that aren't monospaced. */
   slots?: boolean;
+  /** ms until the last letter settles. */
+  duration?: number;
 }
 
-const DURATION_MS = 1300;
 const TICK_MS = 45;
 
 /**
@@ -22,13 +23,14 @@ export function ScrambleText({
   className,
   as: Tag = 'p',
   slots = false,
+  duration = 1300,
 }: ScrambleTextProps) {
   const ref = useRef<HTMLParagraphElement & HTMLHeadingElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
-  const [settleAt] = useState(() => settleTimes(text, DURATION_MS));
+  const [settleAt] = useState(() => settleTimes(text, duration));
   const [elapsed, setElapsed] = useState(0);
-  const done = reducedMotion || elapsed >= DURATION_MS;
+  const done = reducedMotion || elapsed >= duration;
 
   useEffect(() => {
     if (seen || !ref.current) return;

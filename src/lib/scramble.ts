@@ -3,13 +3,26 @@
 
 const SCRAMBLED = /[\p{L}\p{N}]/u;
 
-/** A random settling time for each character, in ms, up to `duration`. */
+/**
+ * When each character settles, in ms. Letters go in random order at an even
+ * pace, so the last one always lands exactly at `duration`.
+ */
 export function settleTimes(
   text: string,
   duration: number,
   rand: () => number = Math.random,
 ): number[] {
-  return Array.from(text, () => rand() * duration);
+  const chars = Array.from(text);
+  const order = chars.flatMap((char, i) => (SCRAMBLED.test(char) ? [i] : []));
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  const times = chars.map(() => 0);
+  order.forEach((index, rank) => {
+    times[index] = (duration * (rank + 1)) / order.length;
+  });
+  return times;
 }
 
 /**

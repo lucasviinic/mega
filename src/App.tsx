@@ -11,6 +11,8 @@ import { MAX_GAMES, clampQuantity, formatResult, sortGame, type GenerateResult }
 import { FIRST_LAND_MS, firstLand, gameStagger, spinDuration } from './lib/spin';
 
 const INITIAL_GAMES = 3;
+/** The title and its subtitle settle together. */
+const INTRO_MS = 2000;
 
 const ABOUT_TEXT =
   'O random.org mede o ruído de rádio da atmosfera e o transforma em números. ' +
@@ -88,9 +90,13 @@ export default function App() {
 
       <main className="app">
         <header className="hero">
-          <ScrambleText as="h1" slots duration={2000} className="hero__title" text="MEGA" />
+          <ScrambleText as="h1" slots duration={INTRO_MS} className="hero__title" text="MEGA" />
           <div className="hero__bar">
-            <p className="hero__subtitle">aleatoriedade verdadeira · ruído atmosférico</p>
+            <ScrambleText
+              className="hero__subtitle"
+              text="aleatoriedade verdadeira · ruído atmosférico"
+              duration={INTRO_MS}
+            />
             <button
               type="button"
               className="text-link"

@@ -62,7 +62,7 @@ Para gerar aleatoriedade de verdade é preciso recorrer a eventos físicos fora 
 
 Vídeo do Pedro Loos explicando o assunto:
 
-[![Por que computadores não conseguem gerar números aleatórios](https://img.youtube.com/vi/LqXnpIn2Uxs/hqdefault.jpg)](https://www.youtube.com/watch?v=LqXnpIn2Uxs)
+[![Por que computadores não conseguem gerar números aleatórios](https://img.youtube.com/vi/LqXnpIn2Uxs/maxresdefault.jpg)](https://www.youtube.com/watch?v=LqXnpIn2Uxs)
 
 ---
 

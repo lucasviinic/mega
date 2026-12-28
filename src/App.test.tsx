@@ -1,0 +1,55 @@
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import App from './App';
+import { generateGames } from './lib/randomClient';
+
+vi.mock('./lib/randomClient', () => ({ generateGames: vi.fn() }));
+
+const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
+
+describe('App', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({
+      matches: false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    vi.mocked(generateGames)
+      .mockResolvedValueOnce({ games: [[4, 17, 23, 38, 45, 59]], source: 'random.org', at: 1 })
+      .mockResolvedValueOnce({ games: [[1, 2, 3, 5, 6, 7]], source: 'fallback', at: 2 });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.mocked(generateGames).mockReset();
+  });
+
+  it('shows one resting row per game before the first draw', () => {
+    render(<App />);
+    expect(screen.getAllByRole('group', { name: /^Jogo / })).toHaveLength(3);
+    click('Mais um jogo');
+    expect(screen.getAllByRole('group', { name: /^Jogo / })).toHaveLength(4);
+    expect(screen.getAllByRole('img', { name: 'aguardando' })).toHaveLength(24);
+  });
+
+  it('spins, locks, and moves the previous draw to the history', async () => {
+    render(<App />);
+
+    click('Gerar');
+    expect(screen.getByRole('button', { name: 'Gerando…' })).toBeDisabled();
+    await act(() => vi.advanceTimersByTimeAsync(0));
+    expect(screen.getAllByRole('img', { name: 'sorteando' })).toHaveLength(6);
+
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(screen.getByRole('img', { name: '04' })).toBeInTheDocument();
+    expect(screen.getByText('ruído atmosférico · random.org')).toBeInTheDocument();
+    expect(screen.queryByText('nesta sessão')).not.toBeInTheDocument();
+
+    click('Gerar');
+    await act(() => vi.advanceTimersByTimeAsync(3000));
+    expect(screen.getByText('fallback criptográfico seguro')).toBeInTheDocument();
+    expect(screen.getByText('04 17 23 38 45 59')).toBeInTheDocument();
+  });
+});

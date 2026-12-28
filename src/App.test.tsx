@@ -10,6 +10,8 @@ const click = (name: string) => fireEvent.click(screen.getByRole('button', { nam
 describe('App', () => {
   beforeEach(() => {
     vi.useFakeTimers();
+    // jsdom has no canvas; the dust is decorative and skips itself.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     vi.stubGlobal('matchMedia', () => ({
       matches: false,
       addEventListener: () => {},
@@ -23,6 +25,7 @@ describe('App', () => {
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     vi.mocked(generateGames).mockReset();
   });
 

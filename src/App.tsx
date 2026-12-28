@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StarfieldBackground } from './components/StarfieldBackground';
+import { CosmicDust } from './components/CosmicDust';
 import { GameRow } from './components/GameRow';
 import { HistoryPanel } from './components/HistoryPanel';
 import type { Stage } from './components/Catraca';
@@ -77,6 +78,7 @@ export default function App() {
   return (
     <div className="page">
       <StarfieldBackground />
+      <CosmicDust />
 
       <main className="app">
         <header className="hero">

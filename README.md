@@ -8,7 +8,7 @@ O projeto nasceu como um pequeno CLI em Python e agora ganhou uma **interface we
 
 ## ✨ A interface web
 
-- 🌌 **Visual escuro e silencioso**, com um campo de estrelas esparso e quase imóvel
+- 🌌 **Visual escuro e silencioso**, com estrelas esparsas e uma poeira cósmica pairando de leve
 - 🔒 **Catraca**: as rodinhas giram e travam uma a uma, da dezena para a unidade
 - 📱 **Responsivo**, pensado primeiro para o celular
 - 📋 **Copiar** os jogos e **histórico** da sessão

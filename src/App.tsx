@@ -88,7 +88,7 @@ export default function App() {
 
       <main className="app">
         <header className="hero">
-          <h1 className="hero__title">MEGA</h1>
+          <ScrambleText as="h1" slots className="hero__title" text="MEGA" />
           <div className="hero__bar">
             <p className="hero__subtitle">aleatoriedade verdadeira · ruído atmosférico</p>
             <button

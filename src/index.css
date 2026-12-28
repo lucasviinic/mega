@@ -117,6 +117,24 @@ a:focus-visible {
   position: relative;
 }
 
+.scramble__slot {
+  position: relative;
+  display: inline-block;
+}
+
+/* The final letter, unseen, sets the width of its slot. */
+.scramble__slot::before {
+  content: attr(data-width);
+  visibility: hidden;
+}
+
+.scramble__letter {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

@@ -5,17 +5,25 @@ import { scrambleFrame, settleTimes } from '../lib/scramble';
 interface ScrambleTextProps {
   text: string;
   className?: string;
+  as?: 'p' | 'h1';
+  /** Gives each letter a fixed slot. For fonts that aren't monospaced. */
+  slots?: boolean;
 }
 
 const DURATION_MS = 1300;
 const TICK_MS = 45;
 
 /**
- * A paragraph that appears as shuffled letters and settles into `text`,
+ * Text that appears as shuffled letters and settles into `text`,
  * starting when it first scrolls into view.
  */
-export function ScrambleText({ text, className }: ScrambleTextProps) {
-  const ref = useRef<HTMLParagraphElement>(null);
+export function ScrambleText({
+  text,
+  className,
+  as: Tag = 'p',
+  slots = false,
+}: ScrambleTextProps) {
+  const ref = useRef<HTMLParagraphElement & HTMLHeadingElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
   const [settleAt] = useState(() => settleTimes(text, DURATION_MS));
@@ -37,11 +45,23 @@ export function ScrambleText({ text, className }: ScrambleTextProps) {
     return () => clearInterval(ticker);
   }, [seen, done]);
 
+  const shown = done ? text : scrambleFrame(text, settleAt, elapsed);
+
   return (
-    <p ref={ref} className={className ? `scramble ${className}` : 'scramble'}>
+    <Tag ref={ref} className={className ? `scramble ${className}` : 'scramble'}>
       {/* Screen readers get the real text, never the shuffled one. */}
       <span className="sr-only">{text}</span>
-      <span aria-hidden="true">{done ? text : scrambleFrame(text, settleAt, elapsed)}</span>
-    </p>
+      <span aria-hidden="true">{slots ? <Slots text={text} shown={shown} /> : shown}</span>
+    </Tag>
   );
+}
+
+/** Each letter of `shown` centered in the space of the final one. */
+function Slots({ text, shown }: { text: string; shown: string }) {
+  const letters = Array.from(shown);
+  return Array.from(text, (char, i) => (
+    <span className="scramble__slot" data-width={char} key={i}>
+      <span className="scramble__letter">{letters[i]}</span>
+    </span>
+  ));
 }

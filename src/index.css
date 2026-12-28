@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap');
 
 :root {
   --bg: #06070a;
@@ -11,7 +11,6 @@
   --accent: #39f0c8;
   --warn: #d9a441;
   --font-ui: 'Space Grotesk', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
   color-scheme: dark;
 }
@@ -23,7 +22,7 @@
 }
 
 body {
-  font-family: var(--font-body);
+  font-family: var(--font-mono);
   color: var(--ink);
   background: var(--bg);
 }
@@ -147,19 +146,16 @@ a:focus-visible {
 }
 
 .hero__subtitle {
-  font-size: 14px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--muted);
 }
 
-.hero__about {
-  font-size: 14px;
-}
-
 .hero__help {
-  max-width: 56ch;
-  font-size: 15px;
-  line-height: 1.65;
+  position: relative;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.7;
   color: var(--spin);
   text-wrap: pretty;
 }
@@ -299,6 +295,16 @@ a:focus-visible {
   color: var(--warn);
 }
 
+.results__note {
+  /* Sits right under the source caption, whose button already adds height. */
+  margin-top: -16px;
+  max-width: 64ch;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
 /* ---------- Catraca ---------- */
 /* Everything is in em, so font-size alone scales the piece. */
 .catraca {
@@ -431,6 +437,24 @@ a:focus-visible {
   justify-content: space-between;
   font-size: 13px;
   color: var(--muted);
+}
+
+.credit {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.credit__name {
+  text-decoration: underline 1px rgba(126, 135, 148, 0.4);
+  text-underline-offset: 5px;
+}
+
+.credit:hover {
+  color: var(--ink);
 }
 
 @media (prefers-reduced-motion: reduce) {

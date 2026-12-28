@@ -37,6 +37,17 @@ describe('App', () => {
     expect(screen.getAllByRole('img', { name: 'aguardando' })).toHaveLength(24);
   });
 
+  it('unscrambles the explanation into the real text', async () => {
+    render(<App />);
+    click('como funciona?');
+    const shown = () => document.querySelector('.hero__help [aria-hidden]')?.textContent;
+    const text = document.querySelector('.hero__help .sr-only')?.textContent;
+    expect(text).toMatch(/^O random\.org mede/);
+    expect(shown()).not.toBe(text);
+    await act(() => vi.advanceTimersByTimeAsync(1500));
+    expect(shown()).toBe(text);
+  });
+
   it('spins, locks, and moves the previous draw to the history', async () => {
     render(<App />);
 
@@ -49,10 +60,12 @@ describe('App', () => {
     expect(screen.getByRole('img', { name: '04' })).toBeInTheDocument();
     expect(screen.getByText('ruído atmosférico · random.org')).toBeInTheDocument();
     expect(screen.queryByText('nesta sessão')).not.toBeInTheDocument();
+    expect(screen.queryByText(/Volte mais tarde/)).not.toBeInTheDocument();
 
     click('Gerar');
     await act(() => vi.advanceTimersByTimeAsync(3000));
     expect(screen.getByText('fallback criptográfico seguro')).toBeInTheDocument();
+    expect(screen.getByText(/Volte mais tarde/)).toBeInTheDocument();
     expect(screen.getByText('04 17 23 38 45 59')).toBeInTheDocument();
   });
 });

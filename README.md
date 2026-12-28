@@ -1,4 +1,9 @@
-# 🎲 Mega
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/mega-dark.svg">
+    <img src=".github/assets/mega-light.svg" alt="MEGA" width="360">
+  </picture>
+</h1>
 
 Gerador de jogos da **Mega-Sena** usando **números aleatórios verdadeiros** — não os pseudoaleatórios que a maioria dos programas produz, mas números nascidos do **ruído atmosférico** captado por rádios, via [random.org](https://www.random.org/).
 

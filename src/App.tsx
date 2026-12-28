@@ -1,143 +1,203 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StarfieldBackground } from './components/StarfieldBackground';
-import { GameCard } from './components/GameCard';
+import { GameRow } from './components/GameRow';
 import { HistoryPanel } from './components/HistoryPanel';
-import { AboutModal } from './components/AboutModal';
+import type { Stage } from './components/Catraca';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { generateGames } from './lib/randomClient';
-import { MAX_GAMES, clampQuantity, formatResult, type GenerateResult } from './lib/mega';
+import { MAX_GAMES, clampQuantity, formatResult, sortGame, type GenerateResult } from './lib/mega';
+import { FIRST_LAND_MS, firstLand, gameStagger, spinDuration } from './lib/spin';
 
-const CARD_STAGGER_MS = 420;
+const INITIAL_GAMES = 3;
+
+function announcement(games: number[][]): string {
+  return games.map((game, i) => `Jogo ${i + 1}: ${sortGame(game).join(', ')}`).join('. ');
+}
 
 export default function App() {
-  const reducedMotion = usePrefersReducedMotion();
-  const [quantity, setQuantity] = useState(1);
-  const [loading, setLoading] = useState(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [quantity, setQuantity] = useState(INITIAL_GAMES);
+  const [stage, setStage] = useState<Stage>('rest');
   const [result, setResult] = useState<GenerateResult | null>(null);
+  const [land, setLand] = useState(FIRST_LAND_MS);
+  // Frozen per draw, so changing the OS setting never replays a finished one.
+  const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const [history, setHistory] = useState<GenerateResult[]>([]);
   const [copied, setCopied] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
+  const spinTimer = useRef<ReturnType<typeof setTimeout>>();
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>();
+
+  useEffect(
+    () => () => {
+      clearTimeout(spinTimer.current);
+      clearTimeout(copyTimer.current);
+    },
+    [],
+  );
+
+  const busy = stage === 'waiting' || stage === 'spinning';
 
   const handleGenerate = useCallback(async () => {
-    setLoading(true);
+    const startedAt = performance.now();
+    if (result) setHistory((prev) => [result, ...prev].slice(0, 20));
+    setResult(null);
     setCopied(false);
-    const q = clampQuantity(quantity);
-    const res = await generateGames(q);
+    setReducedMotion(prefersReducedMotion);
+    setStage('waiting');
+
+    const res = await generateGames(quantity);
+    const first = firstLand(performance.now() - startedAt);
     setResult(res);
-    setHistory((prev) => [res, ...prev].slice(0, 20));
-    setLoading(false);
-  }, [quantity]);
+    setLand(first);
+    setStage('spinning');
+    spinTimer.current = setTimeout(
+      () => setStage('locked'),
+      spinDuration(res.games.length, first, prefersReducedMotion),
+    );
+  }, [quantity, result, prefersReducedMotion]);
 
   const handleCopy = useCallback(async () => {
     if (!result) return;
+    clearTimeout(copyTimer.current);
     try {
       await navigator.clipboard.writeText(formatResult(result.games));
       setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+      copyTimer.current = setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
   }, [result]);
 
-  const adjust = (delta: number) =>
-    setQuantity((q) => clampQuantity(q + delta));
+  const adjust = (delta: number) => setQuantity((q) => clampQuantity(q + delta));
+
+  const rows: (number[] | null)[] = result ? result.games : Array(quantity).fill(null);
+  const stagger = gameStagger(rows.length);
 
   return (
-    <>
+    <div className="page">
       <StarfieldBackground />
 
       <main className="app">
         <header className="hero">
-          <h1 className="hero__title">
-            MEGA<span className="hero__dot">.</span>
-          </h1>
-          <p className="hero__subtitle">
-            Jogos da Mega-Sena com números <strong>aleatórios verdadeiros</strong>, nascidos do
-            ruído atmosférico.
-          </p>
-          <button className="hero__about" onClick={() => setAboutOpen(true)}>
-            ⚛ como funciona?
-          </button>
+          <h1 className="hero__title">MEGA</h1>
+          <div className="hero__bar">
+            <p className="hero__subtitle">aleatoriedade verdadeira · ruído atmosférico</p>
+            <button
+              type="button"
+              className="text-link hero__about"
+              aria-expanded={aboutOpen}
+              onClick={() => setAboutOpen((open) => !open)}
+            >
+              como funciona?
+            </button>
+          </div>
+          {aboutOpen && (
+            <p className="hero__help">
+              O random.org mede o ruído de rádio da atmosfera e o transforma em números. Cada jogo
+              usa seis deles, únicos, de 01 a 60. Se o serviço não responder, o sorteio usa o gerador
+              criptográfico do seu navegador, e a legenda avisa.
+            </p>
+          )}
         </header>
 
-        <section className="controls" aria-label="Gerar jogos">
+        <section className="controls" aria-label="Sorteio">
           <div className="stepper" role="group" aria-label="Quantidade de jogos">
             <button
+              type="button"
               className="stepper__btn"
               onClick={() => adjust(-1)}
-              disabled={quantity <= 1 || loading}
-              aria-label="Diminuir"
+              disabled={quantity <= 1 || busy}
+              aria-label="Menos um jogo"
             >
               −
             </button>
-            <div className="stepper__value">
+            <p className="stepper__value" aria-live="polite">
               <span className="stepper__count">{quantity}</span>
-              <span className="stepper__label">jogo{quantity > 1 ? 's' : ''}</span>
-            </div>
+              <span>{quantity === 1 ? 'jogo' : 'jogos'}</span>
+            </p>
             <button
+              type="button"
               className="stepper__btn"
               onClick={() => adjust(1)}
-              disabled={quantity >= MAX_GAMES || loading}
-              aria-label="Aumentar"
+              disabled={quantity >= MAX_GAMES || busy}
+              aria-label="Mais um jogo"
             >
               +
             </button>
           </div>
 
-          <input
-            className="slider"
-            type="range"
-            min={1}
-            max={MAX_GAMES}
-            value={quantity}
-            onChange={(e) => setQuantity(clampQuantity(e.target.value))}
-            disabled={loading}
-            aria-label="Quantidade de jogos"
-          />
-
-          <button className="generate" onClick={handleGenerate} disabled={loading}>
-            {loading ? 'consultando o cosmos…' : 'gerar jogos'}
+          <button type="button" className="generate" onClick={handleGenerate} disabled={busy}>
+            {busy ? 'Gerando…' : 'Gerar'}
           </button>
         </section>
 
-        {result && (
-          <section className="results" aria-live="polite">
+        <section className="results" aria-label="Resultado">
+          {rows.map((game, i) => (
+            <GameRow
+              key={i}
+              game={game}
+              index={i}
+              stage={stage}
+              land={land + i * stagger}
+              reducedMotion={reducedMotion}
+            />
+          ))}
+
+          {result && stage === 'locked' && (
             <div className="results__bar">
-              <span className={`source source--${result.source === 'random.org' ? 'true' : 'fallback'}`}>
-                {result.source === 'random.org'
-                  ? '⚛ ruído atmosférico · random.org'
-                  : '🔒 fallback criptográfico seguro'}
-              </span>
-              <button className="copy" onClick={handleCopy}>
-                {copied ? '✓ copiado' : 'copiar'}
+              {result.source === 'random.org' ? (
+                <span className="source">
+                  <AtomIcon />
+                  ruído atmosférico · random.org
+                </span>
+              ) : (
+                <span className="source source--fallback">fallback criptográfico seguro</span>
+              )}
+              <button type="button" className="text-link" aria-live="polite" onClick={handleCopy}>
+                {copied ? 'copiado ✓' : 'copiar'}
               </button>
             </div>
-
-            <div className="results__grid">
-              {result.games.map((game, i) => (
-                <GameCard
-                  key={`${result.at}-${i}`}
-                  game={game}
-                  index={i}
-                  baseDelay={reducedMotion ? 0 : i * CARD_STAGGER_MS}
-                  reducedMotion={reducedMotion}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+          )}
+        </section>
 
         <HistoryPanel history={history} onClear={() => setHistory([])} />
 
         <footer className="footer">
-          <span>boa sorte! :)</span>
-          <a href="https://github.com/lucasviinic/mega" target="_blank" rel="noreferrer">
-            código no GitHub
+          <span>boa sorte :)</span>
+          <a
+            className="text-link"
+            href="https://github.com/lucasviinic/mega"
+            target="_blank"
+            rel="noreferrer"
+          >
+            GitHub
           </a>
         </footer>
       </main>
 
-      <AboutModal open={aboutOpen} onClose={() => setAboutOpen(false)} />
-    </>
+      <p className="sr-only" aria-live="polite">
+        {result && stage === 'locked' ? announcement(result.games) : ''}
+      </p>
+    </div>
+  );
+}
+
+function AtomIcon() {
+  return (
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="0.9"
+      aria-hidden="true"
+    >
+      <ellipse cx="8" cy="8" rx="7" ry="2.7" />
+      <ellipse cx="8" cy="8" rx="7" ry="2.7" transform="rotate(60 8 8)" />
+      <ellipse cx="8" cy="8" rx="7" ry="2.7" transform="rotate(120 8 8)" />
+      <circle cx="8" cy="8" r="1" fill="currentColor" stroke="none" />
+    </svg>
   );
 }

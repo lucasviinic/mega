@@ -2,14 +2,14 @@
 
 Gerador de jogos da **Mega-Sena** usando **números aleatórios verdadeiros** — não os pseudoaleatórios que a maioria dos programas produz, mas números nascidos do **ruído atmosférico** captado por rádios, via [random.org](https://www.random.org/).
 
-O projeto nasceu como um pequeno CLI em Python e agora ganhou uma **interface web** dark, com tema de espaço profundo, números surgindo ao fundo e uma animação de suspense a cada número sorteado. É leve, responsivo (funciona bem no celular) e pronto para hospedar na Vercel.
+O projeto nasceu como um pequeno CLI em Python e agora ganhou uma **interface web** escura e sóbria, em que cada número é sorteado por rodinhas de um cadeado de mala. É leve, responsivo (funciona bem no celular) e pronto para hospedar na Vercel.
 
 ---
 
 ## ✨ A interface web
 
-- 🌌 **Visual de espaço profundo** com campo de estrelas e números flutuando ao fundo
-- 🎰 **Animação de suspense**: cada bola embaralha e "trava" no número sorteado, um a um
+- 🌌 **Visual escuro e silencioso**, com um campo de estrelas esparso e quase imóvel
+- 🔒 **Catraca**: as rodinhas giram e travam uma a uma, da dezena para a unidade
 - 📱 **Responsivo**, pensado primeiro para o celular
 - 📋 **Copiar** os jogos e **histórico** da sessão
 - ⚛️ **Fonte transparente**: o resultado mostra se veio do ruído atmosférico (random.org) ou do fallback criptográfico seguro

@@ -109,10 +109,16 @@ export default function App() {
             </button>
           </div>
           {aboutOpen ? (
-            <ScrambleText className="hero__help" text={ABOUT_TEXT} />
+            <>
+              <ScrambleText className="hero__help" text={ABOUT_TEXT} />
+              <LearnMore />
+            </>
           ) : (
             // In the document even while closed, so search engines can read it.
-            <p hidden>{ABOUT_TEXT}</p>
+            <div hidden>
+              <p>{ABOUT_TEXT}</p>
+              <LearnMore />
+            </div>
           )}
         </header>
 
@@ -216,6 +222,15 @@ export default function App() {
         {result && stage === 'locked' ? announcement(result.games) : ''}
       </p>
     </div>
+  );
+}
+
+/** Opens a new tab: leaving this one would lose the games on screen. */
+function LearnMore() {
+  return (
+    <a className="text-link hero__more" href="/como-funciona" target="_blank">
+      saiba mais
+    </a>
   );
 }
 

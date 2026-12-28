@@ -37,6 +37,18 @@ describe('App', () => {
     expect(screen.getAllByRole('img', { name: 'aguardando' })).toHaveLength(24);
   });
 
+  it('links to the full explanation only while it is open', () => {
+    render(<App />);
+    expect(screen.queryByRole('link', { name: 'saiba mais' })).toBeNull();
+    click('como funciona?');
+    expect(screen.getByRole('link', { name: 'saiba mais' })).toHaveAttribute(
+      'href',
+      '/como-funciona',
+    );
+    click('como funciona?');
+    expect(screen.queryByRole('link', { name: 'saiba mais' })).toBeNull();
+  });
+
   it('unscrambles the explanation into the real text', async () => {
     render(<App />);
     click('como funciona?');

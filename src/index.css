@@ -180,6 +180,11 @@ a:focus-visible {
   text-wrap: pretty;
 }
 
+.hero__more {
+  align-self: flex-start;
+  margin-top: -8px;
+}
+
 /* ---------- Controls ---------- */
 .controls {
   display: flex;

@@ -5,6 +5,10 @@
   </picture>
 </p>
 
+<p align="center">
+  <a href="https://megarand.com.br"><strong>megarand.com.br</strong></a>
+</p>
+
 Gerador de jogos da **Mega-Sena** usando **números aleatórios verdadeiros** — não os pseudoaleatórios que a maioria dos programas produz, mas números nascidos do **ruído atmosférico** captado por rádios, via [random.org](https://www.random.org/).
 
 O projeto nasceu como um pequeno CLI em Python e agora ganhou uma **interface web** escura e sóbria, em que cada número é sorteado por rodinhas de um cadeado de mala. É leve, responsivo (funciona bem no celular) e pronto para hospedar na Vercel.

@@ -10,6 +10,8 @@ interface ScrambleTextProps {
   slots?: boolean;
   /** ms until the last letter settles. */
   duration?: number;
+  /** Scrambles again every so many ms, counted from start to start. */
+  repeatEvery?: number;
 }
 
 const TICK_MS = 45;
@@ -24,11 +26,12 @@ export function ScrambleText({
   as: Tag = 'p',
   slots = false,
   duration = 1300,
+  repeatEvery,
 }: ScrambleTextProps) {
   const ref = useRef<HTMLParagraphElement & HTMLHeadingElement>(null);
   const reducedMotion = usePrefersReducedMotion();
   const [seen, setSeen] = useState(() => typeof IntersectionObserver === 'undefined');
-  const [settleAt] = useState(() => settleTimes(text, duration));
+  const [settleAt, setSettleAt] = useState(() => settleTimes(text, duration));
   const [elapsed, setElapsed] = useState(0);
   const done = reducedMotion || elapsed >= duration;
 
@@ -46,6 +49,15 @@ export function ScrambleText({
     const ticker = setInterval(() => setElapsed((ms) => ms + TICK_MS), TICK_MS);
     return () => clearInterval(ticker);
   }, [seen, done]);
+
+  useEffect(() => {
+    if (!repeatEvery || !done || reducedMotion) return;
+    const timer = setTimeout(() => {
+      setSettleAt(settleTimes(text, duration));
+      setElapsed(0);
+    }, repeatEvery - duration);
+    return () => clearTimeout(timer);
+  }, [repeatEvery, done, reducedMotion, text, duration]);
 
   const shown = done ? text : scrambleFrame(text, settleAt, elapsed);
 

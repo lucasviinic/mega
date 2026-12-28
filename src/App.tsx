@@ -176,7 +176,7 @@ export default function App() {
         <HistoryPanel history={history} onClear={() => setHistory([])} />
 
         <footer className="footer">
-          <ScrambleText text="boa sorte :)" />
+          <ScrambleText text="boa sorte :)" repeatEvery={10_000} />
           <a
             className="credit"
             href="https://github.com/lucasviinic"

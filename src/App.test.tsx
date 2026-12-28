@@ -48,6 +48,25 @@ describe('App', () => {
     expect(shown()).toBe(text);
   });
 
+  it('scrambles the good luck wish again every 10s', async () => {
+    render(<App />);
+    const shown = () => document.querySelector('.footer [aria-hidden]')?.textContent;
+    const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
+    await wait(1500);
+    expect(shown()).toBe('boa sorte :)');
+    await wait(8000);
+    expect(shown()).toBe('boa sorte :)');
+    // Random letters may match by chance, so look at a few frames.
+    const frames: (string | undefined | null)[] = [];
+    for (let i = 0; i < 8; i++) {
+      await wait(100);
+      frames.push(shown());
+    }
+    expect(frames.some((frame) => frame !== 'boa sorte :)')).toBe(true);
+    await wait(1500);
+    expect(shown()).toBe('boa sorte :)');
+  });
+
   it('spins, locks, and moves the previous draw to the history', async () => {
     render(<App />);
 

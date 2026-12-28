@@ -1,29 +1,80 @@
-# mega
-Gerando jogos da Mega Sena utilizando números aleatórios verdadeiros
+# 🎲 Mega
 
-### Instalação e uso
+Gerador de jogos da **Mega-Sena** usando **números aleatórios verdadeiros** — não os pseudoaleatórios que a maioria dos programas produz, mas números nascidos do **ruído atmosférico** captado por rádios, via [random.org](https://www.random.org/).
 
-1. Clone o repositório
-2. Crie um ambiente virtual, ex `python -m venv .\virtualenv`
-3. Com o ambiente ativo, instale as dependências com o comando `pip install -r requeriments.txt`
-4. Rode o comando `python mega.py` e divirta-se (caso vá jogar, boa sorte!)
+O projeto nasceu como um pequeno CLI em Python e agora ganhou uma **interface web** dark, com tema de espaço profundo, números surgindo ao fundo e uma animação de suspense a cada número sorteado. É leve, responsivo (funciona bem no celular) e pronto para hospedar na Vercel.
 
-### A respeito dos números aleatórios
+---
 
-#### Pseudoaleatório
+## ✨ A interface web
 
-Você pode ter estranhado o uso do termo "aleatório verdadeiro", pois é comum pensar que os números aleatórios gerados por 
-programas de computador sejam realmente aleatórios, mas não é bem assim. Há algoritmos por trás de tais implementações, entendendo
-os passos do algoritmo, você pode prevê qual o número gerado em determinado momento, o que mostra que tais números aleatórios na verdade são bem previsíveis. Sendo assim,
-os números aleatórios que conhecemos, como o fornecido pele método randint da biblioteca random do python, são na verdade _pseudoaleatórios_.
+- 🌌 **Visual de espaço profundo** com campo de estrelas e números flutuando ao fundo
+- 🎰 **Animação de suspense**: cada bola embaralha e "trava" no número sorteado, um a um
+- 📱 **Responsivo**, pensado primeiro para o celular
+- 📋 **Copiar** os jogos e **histórico** da sessão
+- ⚛️ **Fonte transparente**: o resultado mostra se veio do ruído atmosférico (random.org) ou do fallback criptográfico seguro
+- ♿ Respeita `prefers-reduced-motion`
 
-#### Aleatório verdadeiro
+### Rodando localmente
 
-Para criar números aleatórios é interessante levar em consideração eventos que não estão no nosso controle, tendo isso em mente, o site
-<a href="https://www.random.org/">random.org</a> gera números aleatórios com base no ruído atmosferico, garantindo assim a autenticidade
-na aleatoriedade. Felizmente, a random possui uma API, e tal recurso está implementado na aplicação, gerendo todos os números de forma 
-puramanete aleatória.
+Requer **Node 18+**.
 
-### Extra
+```bash
+npm install
+npm run dev      # ambiente de desenvolvimento em http://localhost:5173
+```
 
-Há um ótimo vídeo do Pedro Loss a respeito do porquê de computadores não poderem gerar números aleatórios, você pode conferir <a href="https://www.youtube.com/watch?v=LqXnpIn2Uxs" target="_blank">nesse link</a>.
+Outros comandos úteis:
+
+```bash
+npm test         # testes unitários (Vitest)
+npm run build    # build de produção em dist/
+npm run preview  # serve o build de produção
+```
+
+> Sem uma chave do random.org configurada, o app usa o gerador criptográfico seguro do navegador (`crypto.getRandomValues`). Ele continua funcionando 100% — apenas marca a origem como *fallback*.
+
+### Deploy na Vercel
+
+1. Importe o repositório na [Vercel](https://vercel.com/new) — ela detecta o Vite e a função serverless em `api/` automaticamente.
+2. Em **Project Settings → Environment Variables**, adicione a chave abaixo (pegue a sua em [api.random.org/dashboard](https://api.random.org/dashboard)):
+
+   | Nome | Valor |
+   |------|-------|
+   | `RANDOM_ORG_KEY` | sua chave da API do random.org |
+
+   A chave fica **somente no servidor** (função `api/generate`), nunca é exposta no navegador, e sem ela o app ainda funciona via fallback.
+3. Deploy. Pronto 🚀
+
+---
+
+## 🧠 A respeito dos números aleatórios
+
+### Pseudoaleatório
+
+É comum pensar que os números aleatórios gerados por computadores sejam realmente aleatórios, mas não é bem assim. Há algoritmos determinísticos por trás dessas implementações — entendendo os passos do algoritmo, você consegue prever qual número será gerado. Por isso, os "aleatórios" que conhecemos (como o `randint` do Python ou o `Math.random` do JavaScript) são, na verdade, **pseudoaleatórios**.
+
+### Aleatório verdadeiro
+
+Para gerar aleatoriedade de verdade é preciso recorrer a eventos físicos fora do nosso controle. O [random.org](https://www.random.org/) gera números a partir do **ruído atmosférico**, garantindo autenticidade na aleatoriedade. Felizmente eles oferecem uma API, usada aqui por uma pequena função serverless para montar os jogos.
+
+### 🎥 Por que computadores não geram números aleatórios?
+
+Vídeo do Pedro Loos explicando o assunto:
+
+[![Por que computadores não conseguem gerar números aleatórios](https://img.youtube.com/vi/LqXnpIn2Uxs/hqdefault.jpg)](https://www.youtube.com/watch?v=LqXnpIn2Uxs)
+
+---
+
+## 🐍 CLI original (Python)
+
+A versão de linha de comando continua disponível em [`mega.py`](./mega.py):
+
+```bash
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requeriments.txt
+python mega.py
+```
+
+Boa sorte! 🍀

@@ -1,0 +1,82 @@
+/* Static text pages. Shares the tokens and page frame of index.css. */
+.article {
+  gap: 40px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--spin);
+}
+
+.article header,
+.article section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.article__brand {
+  margin-bottom: 24px;
+  font-family: var(--font-ui);
+  font-weight: 300;
+  font-size: 28px;
+  letter-spacing: 0.24em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.article h1,
+.article h2 {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  line-height: 1.25;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.article h1 {
+  font-size: clamp(28px, 6cqw, 40px);
+  font-weight: 300;
+}
+
+.article h2 {
+  font-size: 20px;
+}
+
+.article strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.article p a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+
+.article table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.article th,
+.article td {
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.article th {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.article__cta {
+  align-self: flex-start;
+  padding: 14px 28px;
+  border-radius: 999px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--bg);
+  background: var(--ink);
+  text-decoration: none;
+}

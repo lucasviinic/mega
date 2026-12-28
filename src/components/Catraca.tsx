@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { BRAKE_MS, REDUCED_FADE_MS, SPEED, TRAVEL, UNIT_DELAY_MS } from '../lib/spin';
 
 /**
@@ -15,6 +15,9 @@ interface CatracaProps {
   land: number;
   reducedMotion: boolean;
 }
+
+// There is no layout when prerendering, and React warns about it.
+const useBrowserLayoutEffect = import.meta.env.SSR ? useEffect : useLayoutEffect;
 
 /** Height of one digit, in em. */
 const LINE = 7 / 6;
@@ -142,7 +145,7 @@ export function Catraca({ value, stage, land, reducedMotion }: CatracaProps) {
   const shown = hasValue ? value : 0;
 
   // `spinning` → `locked` must not re-run this: the last flash is still fading.
-  useLayoutEffect(() => {
+  useBrowserLayoutEffect(() => {
     const root = rootRef.current;
     if (!root?.animate || (!waiting && !hasValue)) return;
 
@@ -186,12 +189,17 @@ export function Catraca({ value, stage, land, reducedMotion }: CatracaProps) {
       {wheelsFor(shown).map(({ digit, size, to }, i) => (
         <div className="catraca__wheel" aria-hidden="true" key={i}>
           <div className="catraca__window">
-            <div className="catraca__strip" style={{ transform: at(to) }}>
-              {Array.from({ length: size + TRAVEL + 3 }, (_, k) => (k - 1 + size) % size).join('\n')}
-              <span className="catraca__hit" style={{ top: `${((to + 1) * LINE).toFixed(4)}em` }}>
-                {digit}
-              </span>
-            </div>
+            {/* Prerendered wheels stay empty: crawlers would read every digit as text. */}
+            {!import.meta.env.SSR && (
+              <div className="catraca__strip" style={{ transform: at(to) }}>
+                {Array.from({ length: size + TRAVEL + 3 }, (_, k) => (k - 1 + size) % size).join(
+                  '\n',
+                )}
+                <span className="catraca__hit" style={{ top: `${((to + 1) * LINE).toFixed(4)}em` }}>
+                  {digit}
+                </span>
+              </div>
+            )}
           </div>
         </div>
       ))}

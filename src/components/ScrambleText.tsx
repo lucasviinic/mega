@@ -59,7 +59,12 @@ export function ScrambleText({
     return () => clearTimeout(timer);
   }, [repeatEvery, done, reducedMotion, text, duration]);
 
-  const shown = done ? text : scrambleFrame(text, settleAt, elapsed);
+  // Prerendered pages leave the letters blank: crawlers would read them as text.
+  const shown = import.meta.env.SSR
+    ? text.replace(/\S/g, '\u00a0')
+    : done
+      ? text
+      : scrambleFrame(text, settleAt, elapsed);
 
   return (
     <Tag ref={ref} className={className ? `scramble ${className}` : 'scramble'}>

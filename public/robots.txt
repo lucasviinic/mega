@@ -1,0 +1,6 @@
+# Todos são bem-vindos, inclusive os robôs de busca do ChatGPT, do Claude e do Perplexity.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+Sitemap: https://megarand.com.br/sitemap.xml

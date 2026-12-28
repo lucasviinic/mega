@@ -108,8 +108,11 @@ export default function App() {
               como funciona?
             </button>
           </div>
-          {aboutOpen && (
+          {aboutOpen ? (
             <ScrambleText className="hero__help" text={ABOUT_TEXT} />
+          ) : (
+            // In the document even while closed, so search engines can read it.
+            <p hidden>{ABOUT_TEXT}</p>
           )}
         </header>
 
@@ -191,7 +194,7 @@ export default function App() {
         <HistoryPanel history={history} onClear={() => setHistory([])} />
 
         <footer className="footer">
-          <ScrambleText text="boa sorte :)" repeatEvery={10_000} />
+          <ScrambleText text="boa sorte :)" repeatEvery={5_000} />
           <a
             className="credit"
             href="https://github.com/lucasviinic"

@@ -48,13 +48,13 @@ describe('App', () => {
     expect(shown()).toBe(text);
   });
 
-  it('scrambles the good luck wish again every 10s', async () => {
+  it('scrambles the good luck wish again every 5s', async () => {
     render(<App />);
     const shown = () => document.querySelector('.footer [aria-hidden]')?.textContent;
     const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
     await wait(1500);
     expect(shown()).toBe('boa sorte :)');
-    await wait(8000);
+    await wait(3000);
     expect(shown()).toBe('boa sorte :)');
     // Random letters may match by chance, so look at a few frames.
     const frames: (string | undefined | null)[] = [];

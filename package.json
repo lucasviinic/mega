@@ -6,7 +6,7 @@
   "description": "Gerador de jogos da Mega-Sena com numeros aleatorios verdadeiros (random.org)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/prerender.tsx --outDir node_modules/.prerender && node scripts/prerender.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest"

@@ -112,6 +112,11 @@ a:focus-visible {
   color: var(--ink);
 }
 
+/* Anchors its screen-reader copy. */
+.scramble {
+  position: relative;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;
@@ -152,7 +157,6 @@ a:focus-visible {
 }
 
 .hero__help {
-  position: relative;
   max-width: 64ch;
   font-size: 14px;
   line-height: 1.7;
@@ -433,8 +437,9 @@ a:focus-visible {
 /* ---------- Footer ---------- */
 .footer {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  gap: 4px;
   font-size: 13px;
   color: var(--muted);
 }

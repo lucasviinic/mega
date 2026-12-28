@@ -4,6 +4,7 @@ import { CosmicDust } from './components/CosmicDust';
 import { GameRow } from './components/GameRow';
 import { HistoryPanel } from './components/HistoryPanel';
 import { ScrambleText } from './components/ScrambleText';
+import { ShareSheet } from './components/ShareSheet';
 import type { Stage } from './components/Catraca';
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { generateGames } from './lib/randomClient';
@@ -33,6 +34,7 @@ export default function App() {
   const [reducedMotion, setReducedMotion] = useState(prefersReducedMotion);
   const [history, setHistory] = useState<GenerateResult[]>([]);
   const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [aboutOpen, setAboutOpen] = useState(false);
   const spinTimer = useRef<ReturnType<typeof setTimeout>>();
   const copyTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -177,6 +179,13 @@ export default function App() {
               com aleatoriedade verdadeira.
             </p>
           )}
+
+          {result && stage === 'locked' && (
+            <button type="button" className="share-open" onClick={() => setShareOpen(true)}>
+              <ShareIcon />
+              Compartilhar no status ou story
+            </button>
+          )}
         </section>
 
         <HistoryPanel history={history} onClear={() => setHistory([])} />
@@ -198,10 +207,30 @@ export default function App() {
         </footer>
       </main>
 
+      {shareOpen && result && <ShareSheet result={result} onClose={() => setShareOpen(false)} />}
+
       <p className="sr-only" aria-live="polite">
         {result && stage === 'locked' ? announcement(result.games) : ''}
       </p>
     </div>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 11.5V2M5.5 5.2 9 1.8l3.5 3.4M3 9v6.2h12V9" />
+    </svg>
   );
 }
 

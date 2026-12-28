@@ -1,3 +1,5 @@
+import { seededRandom } from '../lib/seeded';
+
 interface Star {
   cx: string;
   cy: string;
@@ -9,9 +11,7 @@ const STAR_COUNT = 46;
 
 /** Seeded generator, so the sky is the same on every visit. */
 function makeStars(): Star[] {
-  let seed = 7;
-  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 5; i++) next();
+  const next = seededRandom(7);
   return Array.from({ length: STAR_COUNT }, () => ({
     cx: `${(next() * 100).toFixed(2)}%`,
     cy: `${(next() * 100).toFixed(2)}%`,

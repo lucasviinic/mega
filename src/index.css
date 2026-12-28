@@ -327,6 +327,124 @@ a:focus-visible {
   text-wrap: pretty;
 }
 
+/* ---------- Share (phones only) ---------- */
+.share-open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 56px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  font-family: var(--font-ui);
+  font-weight: 500;
+  font-size: 17px;
+  letter-spacing: 0.02em;
+  transition: border-color 0.2s ease-out;
+}
+
+.share-open:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+@media (min-width: 720px) {
+  .share-open {
+    display: none;
+  }
+}
+
+.share {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #040507;
+  color: var(--ink);
+  outline: none;
+}
+
+html:has(.share[open]) {
+  overflow: hidden;
+}
+
+.share__body {
+  min-height: 100%;
+  padding: 64px 20px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  gap: 24px 72px;
+}
+
+.share__preview {
+  flex: none;
+  width: min(74vw, 31vh);
+  aspect-ratio: 9 / 16;
+  background: var(--bg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+.share__preview img {
+  display: block;
+  width: 100%;
+}
+
+.share__actions {
+  flex: 0 1 340px;
+  min-width: 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.share__hint {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--spin);
+  text-wrap: pretty;
+}
+
+.share__main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+  font-size: 19px;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.share__links {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.share__close {
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  right: 8px;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #98a1ae;
+}
+
+.share__close:hover {
+  color: var(--ink);
+}
+
 /* ---------- Catraca ---------- */
 /* Everything is in em, so font-size alone scales the piece. */
 .catraca {

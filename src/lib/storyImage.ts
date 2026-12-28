@@ -1,3 +1,4 @@
+import { drawMote, makeDustSprite } from './dust';
 import { sortGame, type GenerateResult } from './mega';
 import { seededRandom } from './seeded';
 import {
@@ -19,6 +20,8 @@ const LINE = 7 / 6;
 const WHEEL_WIDTH = 0.8333;
 /** Black seam between the two wheels of a number. */
 const SEAM = 2;
+
+const DUST_MOTES = 44;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -57,6 +60,18 @@ function drawBackground(ctx: Ctx) {
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  // Dust caught still, scaled from a phone's width to the image's.
+  const sprite = makeDustSprite();
+  for (let i = 0; i < DUST_MOTES; i++) {
+    drawMote(ctx, sprite, {
+      x: next() * STORY_WIDTH,
+      y: next() * STORY_HEIGHT,
+      depth: next() ** 2,
+      shimmer: 0.75 + next() * 0.25,
+      scale: STORY_WIDTH / 390,
+    });
   }
   ctx.globalAlpha = 1;
 }

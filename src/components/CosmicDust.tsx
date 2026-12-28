@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
+import { drawMote, makeDustSprite } from '../lib/dust';
 
 interface Mote {
   /** Position as a fraction of the viewport, so resizing never reseeds. */
@@ -34,22 +35,6 @@ function makeMotes(): Mote[] {
   });
 }
 
-/** A soft round speck, drawn once and stamped for every mote. */
-function makeSprite(): HTMLCanvasElement {
-  const sprite = document.createElement('canvas');
-  sprite.width = sprite.height = 32;
-  const ctx = sprite.getContext('2d');
-  if (ctx) {
-    const glow = ctx.createRadialGradient(16, 16, 0, 16, 16, 16);
-    glow.addColorStop(0, 'rgba(207, 216, 230, 1)');
-    glow.addColorStop(0.35, 'rgba(207, 216, 230, 0.4)');
-    glow.addColorStop(1, 'rgba(207, 216, 230, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, 32, 32);
-  }
-  return sprite;
-}
-
 const wrap = (value: number, size: number) => {
   const span = size + MARGIN * 2;
   return ((((value + MARGIN) % span) + span) % span) - MARGIN;
@@ -66,7 +51,7 @@ export function CosmicDust() {
     if (!canvas || !ctx) return;
 
     const motes = makeMotes();
-    const sprite = makeSprite();
+    const sprite = makeDustSprite();
     let width = 0;
     let height = 0;
     let frame = 0;
@@ -80,10 +65,8 @@ export function CosmicDust() {
         const sway = Math.sin(time * 0.25 + mote.phase) * (4 + mote.depth * 10);
         const x = wrap(mote.x * width + mote.vx * time + sway, width);
         const y = wrap(mote.y * height + mote.vy * time, height);
-        const radius = 1.6 + mote.depth * 3.2;
         const shimmer = 0.75 + 0.25 * Math.sin(time * 0.5 + mote.phase * 3);
-        ctx.globalAlpha = (0.22 + mote.depth * 0.2) * shimmer;
-        ctx.drawImage(sprite, x - radius, y - radius, radius * 2, radius * 2);
+        drawMote(ctx, sprite, { x, y, depth: mote.depth, shimmer });
       }
     };
 

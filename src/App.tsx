@@ -3,6 +3,7 @@ import { StarfieldBackground } from './components/StarfieldBackground';
 import { CosmicDust } from './components/CosmicDust';
 import { GameRow } from './components/GameRow';
 import { HistoryPanel } from './components/HistoryPanel';
+import { RecentGames } from './components/RecentGames';
 import { ScrambleText } from './components/ScrambleText';
 import { ShareSheet } from './components/ShareSheet';
 import type { Stage } from './components/Catraca';
@@ -18,7 +19,8 @@ const INTRO_MS = 2000;
 const ABOUT_TEXT =
   'O random.org mede o ruído de rádio da atmosfera e o transforma em números. ' +
   'Cada jogo usa seis deles, únicos, de 01 a 60. Se o serviço não responder, o sorteio usa ' +
-  'o gerador criptográfico do seu navegador, e a legenda avisa.';
+  'o gerador criptográfico do seu navegador, e a legenda avisa. Os jogos gerados aqui podem ' +
+  'aparecer na lista de últimos jogos, sem identificação.';
 
 function announcement(games: number[][]): string {
   return games.map((game, i) => `Jogo ${i + 1}: ${sortGame(game).join(', ')}`).join('. ');
@@ -198,6 +200,8 @@ export default function App() {
         </section>
 
         <HistoryPanel history={history} onClear={() => setHistory([])} />
+
+        <RecentGames />
 
         <footer className="footer">
           <ScrambleText text="boa sorte :)" repeatEvery={5_000} />

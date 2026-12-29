@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { saveDraw } from './_store.js';
 
 const MIN = 1;
 const MAX = 60;
@@ -62,6 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const data = payload?.result?.random?.data;
 
       if (Array.isArray(data) && data.length === quantity) {
+        await saveDraw({ at: Date.now(), games: data });
         res.status(200).json({ games: data, source: 'random.org' });
         return;
       }
@@ -70,5 +72,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   }
 
-  res.status(200).json({ games: fallbackGames(quantity), source: 'fallback' });
+  const games = fallbackGames(quantity);
+  await saveDraw({ at: Date.now(), games });
+  res.status(200).json({ games, source: 'fallback' });
 }

@@ -63,7 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       const data = payload?.result?.random?.data;
 
       if (Array.isArray(data) && data.length === quantity) {
-        await saveDraw({ at: Date.now(), games: data });
+        await saveDraw(data);
         res.status(200).json({ games: data, source: 'random.org' });
         return;
       }
@@ -73,6 +73,6 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const games = fallbackGames(quantity);
-  await saveDraw({ at: Date.now(), games });
+  await saveDraw(games);
   res.status(200).json({ games, source: 'fallback' });
 }

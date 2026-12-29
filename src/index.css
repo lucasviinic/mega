@@ -539,7 +539,6 @@ html:has(.share[open]) {
 /* ---------- History ---------- */
 .history__head {
   display: flex;
-  min-height: 44px;
   align-items: center;
   justify-content: space-between;
 }
@@ -572,16 +571,6 @@ html:has(.share[open]) {
   font-size: 14px;
   color: var(--spin);
   white-space: pre-line;
-}
-
-/* Only to look at: no copying from here. */
-.recent {
-  user-select: none;
-  -webkit-user-select: none;
-}
-
-.recent__more {
-  color: var(--muted);
 }
 
 /* ---------- Footer ---------- */

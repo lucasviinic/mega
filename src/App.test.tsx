@@ -4,8 +4,6 @@ import App from './App';
 import { generateGames } from './lib/randomClient';
 
 vi.mock('./lib/randomClient', () => ({ generateGames: vi.fn() }));
-// Has its own tests; here it would only reach for the network.
-vi.mock('./components/RecentGames', () => ({ RecentGames: () => null }));
 
 const click = (name: string) => fireEvent.click(screen.getByRole('button', { name }));
 
